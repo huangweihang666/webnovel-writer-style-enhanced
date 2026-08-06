@@ -3,7 +3,7 @@ name: Plugin Release
 on:
   push:
     branches:
-      - master
+      - main
     paths:
       - '.claude-plugin/marketplace.json'
       - '.agents/plugins/marketplace.json'
