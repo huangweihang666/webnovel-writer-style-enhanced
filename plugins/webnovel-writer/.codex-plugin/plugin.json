@@ -1,0 +1,26 @@
+{
+  "name": "webnovel-writer",
+  "version": "0.1.0",
+  "description": "长篇网文创作系统：Story System、RAG、可验证文风闭环与跨 Agent 工作流。",
+  "author": {
+    "name": "lingfengQAQ contributors; style enhancement by Huang Weihang"
+  },
+  "homepage": "https://github.com/xingque667/webnovel-writer-style-enhanced",
+  "repository": "https://github.com/xingque667/webnovel-writer-style-enhanced",
+  "license": "GPL-3.0",
+  "keywords": ["webnovel", "fiction", "writing", "style", "rag"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Webnovel Writer 文风增强版",
+    "shortDescription": "长篇网文一致性系统与可验证文风复现闭环",
+    "longDescription": "基于 webnovel-writer v6 主链，保留 Story System、RAG、审查、记忆和 Dashboard，并加入样文画像、显式文风优先级、场景锚点、写后漂移检查及作者修订反馈。",
+    "developerName": "lingfengQAQ contributors / Huang Weihang",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write", "Analyze"],
+    "defaultPrompt": [
+      "从我的样文建立文风契约，再按契约续写下一章。",
+      "检查这一章与目标文风的偏差并给出定点修改。",
+      "比较 AI 初稿和作者改稿，提炼待确认的长期规则。"
+    ]
+  }
+}

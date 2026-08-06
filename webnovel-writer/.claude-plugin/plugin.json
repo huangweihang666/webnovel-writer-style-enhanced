@@ -1,0 +1,20 @@
+{
+  "name": "webnovel-writer",
+  "version": "0.1.0",
+  "description": "长篇网文创作系统（原 v6 主链 + 可验证文风闭环 + 跨 Agent 适配）",
+  "author": {
+    "name": "lingfengQAQ contributors; style enhancement by Huang Weihang"
+  },
+  "homepage": "https://github.com/xingque667/webnovel-writer-style-enhanced",
+  "repository": "https://github.com/xingque667/webnovel-writer-style-enhanced",
+  "license": "GPL-3.0",
+  "keywords": [
+    "webnovel",
+    "claude-code",
+    "codex",
+    "skills",
+    "agents",
+    "rag",
+    "style-profile"
+  ]
+}

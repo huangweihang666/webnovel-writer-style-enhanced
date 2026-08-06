@@ -1,0 +1,23 @@
+{
+  "name": "webnovel-writer-style-marketplace",
+  "description": "Marketplace for the style-enhanced webnovel-writer plugin.",
+  "metadata": {
+    "description": "Marketplace for installing the webnovel-writer plugin."
+  },
+  "owner": {
+    "name": "xingque667"
+  },
+  "plugins": [
+    {
+      "name": "webnovel-writer",
+      "description": "长篇网文创作系统（skills + agents + data chain + RAG）",
+      "version": "0.1.0",
+      "author": {
+        "name": "lingfengQAQ contributors; style enhancement by Huang Weihang"
+      },
+      "source": "./plugins/webnovel-writer",
+      "category": "productivity",
+      "homepage": "https://github.com/xingque667/webnovel-writer-style-enhanced"
+    }
+  ]
+}
