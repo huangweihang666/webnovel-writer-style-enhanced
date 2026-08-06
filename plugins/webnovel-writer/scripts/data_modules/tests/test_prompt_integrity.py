@@ -680,6 +680,20 @@ def test_webnovel_init_deconstruction_wiring_keeps_confirmation_gate():
     assert "汇总 Step 1.5 已确认的灵感来源" in text
 
 
+def test_webnovel_init_collects_and_generates_initial_style_contract():
+    text = _read_text(SKILLS_DIR / "webnovel-init" / "SKILL.md")
+
+    assert "Step 6.5：文风来源与初始契约（必收）" in text
+    assert "原创偏好" in text
+    assert "本地样文" in text
+    assert "混合" in text
+    assert "--style-source" in text
+    assert "--style-reference" in text
+    assert "设定集/风格契约.md" in text
+    assert ".webnovel/style_profile.json" in text
+    assert "禁止根据题材或想象伪造数值" in text
+
+
 # ---------------------------------------------------------------------------
 # 7. A 类跨层红线：行为/契约级断言（Phase 0 守护）
 #    这些断言守护「已实现」的业务红线，全部应为绿。优先断言结构不变量

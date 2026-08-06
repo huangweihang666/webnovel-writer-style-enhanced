@@ -536,7 +536,9 @@ def main() -> None:
     p_archive = sub.add_parser("archive", help="转发到 archive_manager.py")
     p_archive.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_init = sub.add_parser("init", help="转发到 init_project.py（初始化项目）")
+    # init 的帮助由下游 init_project.py 提供，确保 `webnovel.py init --help`
+    # 能看到真实可用参数，而不是只显示 argparse.REMAINDER。
+    p_init = sub.add_parser("init", help="转发到 init_project.py（初始化项目）", add_help=False)
     p_init.add_argument("args", nargs=argparse.REMAINDER)
 
     p_extract_context = sub.add_parser("extract-context", help="转发到 extract_chapter_context.py")

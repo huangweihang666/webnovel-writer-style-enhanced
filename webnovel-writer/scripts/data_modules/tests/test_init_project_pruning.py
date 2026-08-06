@@ -143,3 +143,113 @@ def test_init_preserves_corrupt_state_json_before_rebuilding(tmp_path, monkeypat
     assert len(corrupt_copies) == 1
     assert corrupt_copies[0].read_text(encoding="utf-8") == corrupt_text
     assert "原 state.json 已损坏" in capsys.readouterr().out
+
+
+def test_init_always_generates_style_contract_scaffold(tmp_path, monkeypatch):
+    import init_project as init_project_module
+
+    monkeypatch.setattr(init_project_module, "is_git_available", lambda: False)
+    project_root = tmp_path / "book"
+
+    init_project_module.init_project(
+        str(project_root),
+        title="测试书",
+        genre="仙侠",
+        protagonist_name="陆鸣",
+        target_chapters=50,
+    )
+
+    contract_path = project_root / "设定集" / "风格契约.md"
+    assert contract_path.is_file()
+    contract = contract_path.read_text(encoding="utf-8")
+    assert "初始化骨架已生成；待作者确认具体文风" in contract
+    assert "未提供本地样文，不生成机械指标" in contract
+    assert not (project_root / ".webnovel" / "style_profile.json").exists()
+
+
+def test_init_generates_confirmed_style_contract_and_profile_from_local_sample(tmp_path, monkeypatch):
+    import init_project as init_project_module
+
+    monkeypatch.setattr(init_project_module, "is_git_available", lambda: False)
+    reference = tmp_path / "reference.md"
+    reference.write_text(
+        "# 第一章 开门\n\n"
+        "陆鸣推开门，先看门槛，再看墙角。墙角放着三只木箱，每只都贴着封条。\n\n"
+        "“先清点，再登记。”他说，“少一件，都别急着走。”\n\n"
+        "众人没有争辩。账本翻开，第一箱十二件，第二箱九件，第三箱只剩七件。"
+        "他把缺口写在纸上，又让管事逐个签名。事情不复杂，但每一步都不能省。\n",
+        encoding="utf-8",
+    )
+    project_root = tmp_path / "book"
+
+    init_project_module.init_project(
+        str(project_root),
+        title="测试书",
+        genre="仙侠",
+        protagonist_name="陆鸣",
+        target_chapters=50,
+        style_source="本地样文+原创偏好",
+        style_summary="克制、具体，以人物行动推动信息显露。",
+        style_pov="第三人称限知，贴近当前视角人物。",
+        style_rhythm="办事段落完整，冲突处才缩短句子。",
+        style_dialogue="每句对话都承担试探、决定或关系变化。",
+        style_avoid="空泛升华、万能氛围句、无提示跳视角。",
+        style_references=[str(reference)],
+    )
+
+    contract = (project_root / "设定集" / "风格契约.md").read_text(encoding="utf-8")
+    assert "机械画像已建立" in contract
+    assert "第三人称限知" in contract
+    assert "reference.md" in contract
+    assert str(tmp_path) not in contract
+    assert "平均句长：未确认" not in contract
+
+    profile_path = project_root / ".webnovel" / "style_profile.json"
+    profile = json.loads(profile_path.read_text(encoding="utf-8"))
+    assert profile["kind"] == "mechanical_style_baseline"
+    assert profile["sources"] == ["reference.md"]
+
+    state = json.loads((project_root / ".webnovel" / "state.json").read_text(encoding="utf-8"))
+    assert state["project_info"]["style"]["profile_status"] == "ready"
+    assert state["project_info"]["style"]["reference_names"] == ["reference.md"]
+
+
+def test_init_preserves_existing_style_contract_on_rerun(tmp_path, monkeypatch):
+    import init_project as init_project_module
+
+    monkeypatch.setattr(init_project_module, "is_git_available", lambda: False)
+    project_root = tmp_path / "book"
+    contract_path = project_root / "设定集" / "风格契约.md"
+    contract_path.parent.mkdir(parents=True)
+    contract_path.write_text("# 作者已修改的文风契约\n", encoding="utf-8")
+
+    init_project_module.init_project(
+        str(project_root),
+        title="测试书",
+        genre="仙侠",
+        protagonist_name="陆鸣",
+        target_chapters=50,
+        style_summary="新的初始化偏好",
+    )
+
+    assert contract_path.read_text(encoding="utf-8") == "# 作者已修改的文风契约\n"
+
+
+def test_init_rejects_missing_style_reference_before_writing_state(tmp_path, monkeypatch):
+    import init_project as init_project_module
+
+    monkeypatch.setattr(init_project_module, "is_git_available", lambda: False)
+    project_root = tmp_path / "book"
+
+    with pytest.raises(SystemExit) as exc:
+        init_project_module.init_project(
+            str(project_root),
+            title="测试书",
+            genre="仙侠",
+            protagonist_name="陆鸣",
+            target_chapters=50,
+            style_references=[str(tmp_path / "missing.md")],
+        )
+
+    assert "无法从本地样文建立文风画像" in str(exc.value)
+    assert not (project_root / ".webnovel" / "state.json").exists()

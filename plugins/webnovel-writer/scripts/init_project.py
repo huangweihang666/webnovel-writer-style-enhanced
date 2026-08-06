@@ -130,6 +130,170 @@ def _render_team_rows(names: List[str], roles: List[str]) -> List[str]:
     return rows
 
 
+def _style_value(value: str, fallback: str = "未确认") -> str:
+    normalized = (value or "").strip()
+    return normalized or fallback
+
+
+def _style_threshold(profile: Dict[str, Any] | None, key: str) -> str:
+    if not profile:
+        return "未确认（未提供本地样文，不生成机械指标）"
+    for threshold in profile.get("thresholds", []):
+        if threshold.get("key") != key:
+            continue
+        mode = threshold.get("mode")
+        if mode == "range":
+            return f"{threshold.get('min')}–{threshold.get('max')}"
+        if mode == "min":
+            return f"≥ {threshold.get('min')}"
+        if mode == "max":
+            return f"≤ {threshold.get('max')}"
+    return "未确认"
+
+
+def _render_style_contract(
+    *,
+    title: str,
+    style_source: str,
+    style_summary: str,
+    style_pov: str,
+    style_rhythm: str,
+    style_dialogue: str,
+    style_psychology: str,
+    style_process: str,
+    style_rhetoric: str,
+    style_emotion: str,
+    style_pacing: str,
+    style_avoid: str,
+    style_exceptions: str,
+    profile: Dict[str, Any] | None,
+) -> str:
+    has_confirmed_preferences = any(
+        (value or "").strip()
+        for value in (
+            style_summary,
+            style_pov,
+            style_rhythm,
+            style_dialogue,
+            style_psychology,
+            style_process,
+            style_rhetoric,
+            style_emotion,
+            style_pacing,
+            style_avoid,
+        )
+    )
+    if profile:
+        status = "初始化契约已生成；机械画像已建立，待作者按试写结果校准"
+    elif has_confirmed_preferences:
+        status = "用户确认的初始契约；待样文或作者改稿校准"
+    else:
+        status = "初始化骨架已生成；待作者确认具体文风"
+
+    source_names = [str(item) for item in (profile or {}).get("sources", []) if item]
+    reference_note = "、".join(source_names) if source_names else "未提供本地样文"
+    sample_count = (profile or {}).get("metrics", {}).get("sample_count", 0)
+    evidence_note = (
+        f"本地样文：{reference_note}；分析样本数：{sample_count}。"
+        if profile
+        else "当前只有作者偏好，没有机械画像；不得把未测量指标写成事实。"
+    )
+
+    return "\n".join(
+        [
+            "# 文风契约",
+            "",
+            f"> 项目：{title}",
+            f"> 状态：{status}",
+            f"> 文风来源：{_style_value(style_source)}",
+            f"> 参考样文：{reference_note}",
+            "> 机械画像：`.webnovel/style_profile.json`（仅在提供可读样文时生成）",
+            "> 优先级：作者本次明确要求 > 本契约 > 作者修订记忆 > 题材默认与通用 Anti-AI 建议",
+            "",
+            "## 零、整体调性",
+            "",
+            f"- 必须：{_style_value(style_summary)}",
+            f"- 全局禁区：{_style_value(style_avoid)}",
+            "",
+            "## 一、叙述距离与视角",
+            "",
+            "- 触发：所有正文场景；切换视角时必须有清晰边界。",
+            f"- 必须：{_style_value(style_pov)}",
+            "- 避免：无提示跳视角、为解释设定突然拉远叙述距离。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 二、句子与段落节奏",
+            "",
+            "- 触发：叙述、动作、转场与信息说明。",
+            f"- 必须：{_style_value(style_rhythm)}",
+            "- 避免：为了显得有节奏而机械切碎句子，或连续使用同构句。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 三、对话功能与人物口吻",
+            "",
+            "- 触发：人物对话、群聊、谈判与冲突场景。",
+            f"- 必须：{_style_value(style_dialogue)}",
+            "- 避免：所有角色共用同一种口吻；用对话重复读者已知信息。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 四、心理呈现",
+            "",
+            "- 触发：人物判断、情绪变化和决策。",
+            f"- 必须：{_style_value(style_psychology)}",
+            "- 避免：用长段内心独白替代动作、选择和后果。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 五、具体数字、规则与办事过程",
+            "",
+            "- 触发：经营、升级、交易、调查、战术与制度说明。",
+            f"- 必须：{_style_value(style_process)}",
+            "- 避免：只报结果、不写关键步骤；或为凑细节堆无意义数字。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 六、修辞、氛围与 Anti-AI 禁区",
+            "",
+            "- 触发：环境、外貌、高潮、压迫感与章节收束。",
+            f"- 必须：{_style_value(style_rhetoric)}",
+            f"- 避免：{_style_value(style_avoid, '模板化 AI 意象、空泛升华、无依据的氛围句。')}",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 七、幽默与情绪",
+            "",
+            "- 触发：轻松段落、情绪兑现、人物关系推进。",
+            f"- 必须：{_style_value(style_emotion)}",
+            "- 避免：旁白替读者宣布情绪；在严肃节点强插网络梗。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 八、章节推进、转场与收束",
+            "",
+            "- 触发：场景切换、信息投放、章节开头与结尾。",
+            f"- 必须：{_style_value(style_pacing)}",
+            "- 避免：无事件增量的空转；每章都用同一种悬念句收尾。",
+            f"- 例外：{_style_value(style_exceptions)}",
+            "",
+            "## 九、关键机械区间",
+            "",
+            f"- 平均句长：{_style_threshold(profile, 'avg_sentence_length')}",
+            f"- 平均段长：{_style_threshold(profile, 'avg_paragraph_length')}",
+            f"- 对话字符占比：{_style_threshold(profile, 'dialogue_share')}",
+            f"- 具体数字/量词密度：{_style_threshold(profile, 'concrete_number_per_1k')}",
+            f"- 过程连接密度：{_style_threshold(profile, 'process_per_1k')}",
+            f"- 比喻标记密度上限：{_style_threshold(profile, 'figurative_per_1k')}",
+            f"- 模板化 AI 意象密度上限：{_style_threshold(profile, 'cliche_ai_per_1k')}",
+            "",
+            "## 十、合理例外",
+            "",
+            f"- {_style_value(style_exceptions)}",
+            "",
+            "## 十一、证据索引",
+            "",
+            f"- {evidence_note}",
+            "- 只记录样文章号、场景类型或作者反馈，不粘贴长段正文。",
+            "",
+        ]
+    )
+
+
 def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
     """确保 state.json 具备 v5.1 架构所需的字段集合（v5.4 沿用）。
 
@@ -268,6 +432,20 @@ def init_project(
     sect_hierarchy: str = "",
     cultivation_chain: str = "",
     cultivation_subtiers: str = "",
+    style_source: str = "",
+    style_summary: str = "",
+    style_pov: str = "",
+    style_rhythm: str = "",
+    style_dialogue: str = "",
+    style_psychology: str = "",
+    style_process: str = "",
+    style_rhetoric: str = "",
+    style_emotion: str = "",
+    style_pacing: str = "",
+    style_avoid: str = "",
+    style_exceptions: str = "",
+    style_references: List[str] | None = None,
+    style_max_chapters: int = 24,
 ) -> None:
     project_path = Path(project_dir).expanduser().resolve()
     if ".claude" in project_path.parts:
@@ -275,6 +453,17 @@ def init_project(
     genre = _validate_initial_genre_source(genre)
     genre_resolution = resolve_genre_input(genre)
     canonical_genre = genre_resolution.canonical_genre or genre
+
+    style_reference_paths = [Path(item).expanduser().resolve() for item in (style_references or [])]
+    style_profile: Dict[str, Any] | None = None
+    if style_reference_paths:
+        try:
+            from data_modules.style_profile import build_profile
+
+            style_profile = build_profile(style_reference_paths, max_chapters=style_max_chapters)
+        except (FileNotFoundError, OSError, UnicodeError, ValueError) as exc:
+            raise SystemExit(f"无法从本地样文建立文风画像：{exc}") from exc
+
     project_path.mkdir(parents=True, exist_ok=True)
 
     # 目录结构（同时兼容“卷目录”与后续扩展）
@@ -347,6 +536,22 @@ def init_project(
             "sect_hierarchy": sect_hierarchy,
             "cultivation_chain": cultivation_chain,
             "cultivation_subtiers": cultivation_subtiers,
+            "style": {
+                "source": _style_value(style_source),
+                "summary": style_summary,
+                "pov": style_pov,
+                "rhythm": style_rhythm,
+                "dialogue": style_dialogue,
+                "psychology": style_psychology,
+                "process": style_process,
+                "rhetoric": style_rhetoric,
+                "emotion": style_emotion,
+                "pacing": style_pacing,
+                "avoid": style_avoid,
+                "exceptions": style_exceptions,
+                "reference_names": [path.name for path in style_reference_paths],
+                "profile_status": "ready" if style_profile else "not_generated",
+            },
         }
     )
 
@@ -597,6 +802,28 @@ def init_project(
             antagonist_content = "\n".join(out_lines)
     _write_text_if_missing(project_path / "设定集" / "反派设计.md", antagonist_content)
 
+    style_contract = _render_style_contract(
+        title=title,
+        style_source=style_source,
+        style_summary=style_summary,
+        style_pov=style_pov,
+        style_rhythm=style_rhythm,
+        style_dialogue=style_dialogue,
+        style_psychology=style_psychology,
+        style_process=style_process,
+        style_rhetoric=style_rhetoric,
+        style_emotion=style_emotion,
+        style_pacing=style_pacing,
+        style_avoid=style_avoid,
+        style_exceptions=style_exceptions,
+        profile=style_profile,
+    )
+    _write_text_if_missing(project_path / "设定集" / "风格契约.md", style_contract)
+    if style_profile:
+        from data_modules.style_profile import save_profile
+
+        save_profile(project_path, style_profile)
+
     outline_content = output_outline.strip() if output_outline else ""
     if outline_content:
         outline_content = _inject_volume_rows(outline_content, int(target_chapters)).rstrip() + "\n"
@@ -696,6 +923,9 @@ __pycache__/
     print(" - 设定集/世界观.md")
     print(" - 设定集/力量体系.md")
     print(" - 设定集/主角卡.md")
+    print(" - 设定集/风格契约.md")
+    if style_profile:
+        print(" - .webnovel/style_profile.json")
     print(" - 大纲/总纲.md")
 
 
@@ -735,6 +965,22 @@ def main() -> None:
     parser.add_argument("--sect-hierarchy", default="", help="宗门/组织层级")
     parser.add_argument("--cultivation-chain", default="", help="典型境界链")
     parser.add_argument("--cultivation-subtiers", default="", help="小境界划分（初/中/后/巅 等）")
+
+    # 文风初始化：始终生成风格契约；提供样文时同时生成机械画像。
+    parser.add_argument("--style-source", default="", help="文风来源（原创偏好/本地样文/混合）")
+    parser.add_argument("--style-summary", default="", help="整体调性与核心文风要求")
+    parser.add_argument("--style-pov", default="", help="叙述视角与叙述距离")
+    parser.add_argument("--style-rhythm", default="", help="句子与段落节奏")
+    parser.add_argument("--style-dialogue", default="", help="对话功能与人物口吻")
+    parser.add_argument("--style-psychology", default="", help="心理活动呈现方式")
+    parser.add_argument("--style-process", default="", help="数字、规则与办事过程写法")
+    parser.add_argument("--style-rhetoric", default="", help="修辞与氛围写法")
+    parser.add_argument("--style-emotion", default="", help="幽默与情绪表达方式")
+    parser.add_argument("--style-pacing", default="", help="章节推进、转场与收束方式")
+    parser.add_argument("--style-avoid", default="", help="全局文风禁区")
+    parser.add_argument("--style-exceptions", default="", help="允许偏离契约的场景")
+    parser.add_argument("--style-reference", action="append", default=[], help="本地样文文件或目录，可重复")
+    parser.add_argument("--style-max-chapters", type=int, default=24, help="最多分析的样文章节数")
 
     # 深度模式可选参数（用于预填模板）
     parser.add_argument("--protagonist-desire", default="", help="主角核心欲望（深度模式）")
@@ -782,6 +1028,20 @@ def main() -> None:
         sect_hierarchy=args.sect_hierarchy,
         cultivation_chain=args.cultivation_chain,
         cultivation_subtiers=args.cultivation_subtiers,
+        style_source=args.style_source,
+        style_summary=args.style_summary,
+        style_pov=args.style_pov,
+        style_rhythm=args.style_rhythm,
+        style_dialogue=args.style_dialogue,
+        style_psychology=args.style_psychology,
+        style_process=args.style_process,
+        style_rhetoric=args.style_rhetoric,
+        style_emotion=args.style_emotion,
+        style_pacing=args.style_pacing,
+        style_avoid=args.style_avoid,
+        style_exceptions=args.style_exceptions,
+        style_references=args.style_reference,
+        style_max_chapters=args.style_max_chapters,
     )
 
 

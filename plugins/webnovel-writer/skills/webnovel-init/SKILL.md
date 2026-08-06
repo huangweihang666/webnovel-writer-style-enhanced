@@ -1,6 +1,6 @@
 ---
 name: webnovel-init
-description: 深度初始化网文项目。通过分阶段交互收集完整创作信息，生成可直接进入规划与写作的项目骨架与约束文件。
+description: 深度初始化网文项目。通过分阶段交互收集故事设定与文风来源，生成项目骨架、初始文风契约，并在提供本地样文时建立机械画像。适用于新建小说、重新建档、希望初始化时确定 AI 写法或文风基线的任务。
 allowed-tools: Read Write Edit Grep Bash Agent AskUserQuestion WebSearch WebFetch
 argument-hint: "[书名或灵感（可选）]"
 ---
@@ -10,7 +10,7 @@ argument-hint: "[书名或灵感（可选）]"
 ## 目标
 
 - 结构化交互收集足够信息，避免"先生成再返工"。
-- 产出可落地骨架：`.webnovel/state.json`、`设定集/*`、`大纲/总纲.md`、`.webnovel/idea_bank.json`、`.story-system/MASTER_SETTING.json`。
+- 产出可落地骨架：`.webnovel/state.json`、`设定集/*`、`设定集/风格契约.md`、`大纲/总纲.md`、`.webnovel/idea_bank.json`、`.story-system/MASTER_SETTING.json`。
 - 保证后续 `/webnovel-plan` 与 `/webnovel-write` 可直接运行。
 
 ## 执行原则
@@ -30,6 +30,7 @@ argument-hint: "[书名或灵感（可选）]"
 | 角色卡顿 | 人物扁平 | `references/worldbuilding/character-design.md` |
 | 世界观/力量 | 按需 | `references/worldbuilding/faction-systems.md`、`references/worldbuilding/power-systems.md`、`references/worldbuilding/world-rules.md`、`references/worldbuilding/setting-consistency.md` |
 | 创意约束 | Step 6 | `references/creativity/creativity-constraints.md`（区段：采集读 `## 一、创意包 Schema (Idea Package)`、`## 六、硬约束驱动创意 (Hard Constraints)`、`## 八、评分系统 (Scoring System)`，评分展示读 `### 8.1 五维评分`）、`references/creativity/selling-points.md`（区段：`## 9. 核心卖点定位模板` 骨架，按需补 `### 1.3 核心卖点黄金公式`、`## 7. 实战检查清单`）；复合题材读 `creative-combination.md`；卡顿读 `inspiration-collection.md`；题材命中读 `anti-trope-*.md` |
+| 文风初始化 | Step 6.5 | `../webnovel-style/references/style-dimensions.md`；仅提供本地样文时建立 `.webnovel/style_profile.json` |
 | 命名 | 开始命名 | `python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill init --table 命名规则 --query "{命名对象} {题材}" --genre {题材}` |
 
 按需读取上述长细则（创意约束、反套路库、世界观设计指南、卖点模板），不内联其条目。
@@ -146,9 +147,32 @@ canonical 题材集合（写入 `project_info.genre`）：都市、玄幻、仙�
 - 若用户要求"贴近当下市场"，可触发外部检索并标注时间戳。
 - 若使用了参考拆解，展示候选时必须标明参考来源、转换方式、不可复制项和差异化要求；用户未明确确认前，不写入 `idea_bank.json` 或任何生成项目文件。
 
+### Step 6.5：文风来源与初始契约（必收）
+
+先确认文风来源，三种都允许：
+
+1. **原创偏好**：用户直接描述想要和不要的写法；描述过于抽象时，按 `../webnovel-style/references/style-dimensions.md` 给 2-3 套具体候选让用户选。
+2. **本地样文**：用户提供自己有权使用的 `.md` / `.txt` 文件或目录。样文既可来自本书旧稿，也可作为高层写法参考。
+3. **混合**：本地样文提供机械基线，用户偏好决定哪些特征保留、哪些不要。
+
+必须收集并复述确认：整体调性、叙述视角/距离、句段节奏、对话功能/人物口吻、心理呈现、过程与数字写法、修辞/氛围、情绪/幽默、章节推进/收束、全局禁区与合理例外。允许未知项写“未确认”，但整体调性、视角、句段节奏、对话和全局禁区不得全部留空；用户没有明确偏好时，由 Agent 根据题材提出初稿，仍须用户确认。
+
+若提供本地样文：
+
+- 初始化前确认路径可读；不可读时停止在确认阶段，不创建半成品项目。
+- 通过 `--style-reference` 把每个路径传给初始化脚本；脚本同时生成 `.webnovel/style_profile.json`。
+- 机械画像只记录可计数的表层信号，不能代替语义契约；样本少于 12 章时在最终报告标记“低置信度，建议补样文”。
+
+若没有本地样文：
+
+- 仍然生成 `设定集/风格契约.md`，状态写为“用户确认的初始契约”。
+- 不生成 `.webnovel/style_profile.json`，机械指标必须写“未确认”，禁止根据题材或想象伪造数值。
+
+只提炼高层可迁移特征，不复制参考作品的签名句、连续措辞、专有名词、人物或剧情事实。
+
 ### Step 7：一致性复述与最终确认
 
-必须输出"初始化摘要草案"并让用户确认：故事核（题材/一句话故事/核心冲突）、主角核（欲望/缺陷）、金手指核（能力与代价）、世界核（规模/力量/势力）、创意约束核（反套路+硬约束）。
+必须输出"初始化摘要草案"并让用户确认：故事核（题材/一句话故事/核心冲突）、主角核（欲望/缺陷）、金手指核（能力与代价）、世界核（规模/力量/势力）、创意约束核（反套路+硬约束）、文风核（来源/整体调性/视角/节奏/对话/禁区，以及是否建立样文画像）。
 
 确认规则：用户未明确确认，不执行生成；用户仅改局部，回到对应 Step 最小重采集。
 
@@ -162,6 +186,7 @@ canonical 题材集合（写入 `project_info.genre`）：都市、玄幻、仙�
 4. 世界规模 + 力量体系类型完整。
 5. 金手指类型已确定（允许"无金手指"）。
 6. 创意约束已确定：反套路规则 1 条 + 硬约束至少 2 条，或用户明确拒绝并记录原因。
+7. 文风来源已确定，且整体调性、叙述视角、句段节奏、对话方式和全局禁区已经由用户确认；若使用本地样文，所有样文路径均可读。
 
 ## 项目目录安全规则（必须）
 
@@ -181,7 +206,7 @@ echo "PROJECT_ROOT=${PROJECT_ROOT}"
 
 ### 1) 运行初始化脚本
 
-参数全部来自上面的采集对象（书名/题材/主角/金手指/世界观/反派/创意约束等），逐字段映射为 `webnovel.py init` 的 `--*` 选项；完整字段清单见 `references/init-collection-schema.md`，可用 `python "${SCRIPTS_DIR}/webnovel.py" init --help` 核对选项名。
+参数全部来自上面的采集对象（书名/题材/主角/金手指/世界观/反派/创意约束/文风等），逐字段映射为 `webnovel.py init` 的 `--*` 选项；完整字段清单见 `references/init-collection-schema.md`，可用 `python "${SCRIPTS_DIR}/webnovel.py" init --help` 核对选项名。
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" init \
@@ -191,7 +216,14 @@ python "${SCRIPTS_DIR}/webnovel.py" init \
   --protagonist-desire "{protagonist_desire}" --protagonist-flaw "{protagonist_flaw}" \
   --golden-finger-type "{gf_type}" --gf-irreversible-cost "{gf_irreversible_cost}" \
   --world-scale "{world_scale}" --power-system-type "{power_system_type}" \
-  --core-selling-points "{core_points}"
+  --core-selling-points "{core_points}" \
+  --style-source "{style_source}" --style-summary "{style_summary}" \
+  --style-pov "{style_pov}" --style-rhythm "{style_rhythm}" \
+  --style-dialogue "{style_dialogue}" --style-psychology "{style_psychology}" \
+  --style-process "{style_process}" --style-rhetoric "{style_rhetoric}" \
+  --style-emotion "{style_emotion}" --style-pacing "{style_pacing}" \
+  --style-avoid "{style_avoid}" --style-exceptions "{style_exceptions}"
+  # 本地样文每个路径追加一次：--style-reference "{reference_path}"
   # 其余字段（结构/感情线/反派/势力/货币/境界/原型/读者/平台等）按采集对象继续追加对应 --* 选项
 ```
 
@@ -226,15 +258,18 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
 ```bash
 test -f "${PROJECT_ROOT}/.webnovel/state.json"
 find "${PROJECT_ROOT}/设定集" -maxdepth 1 -type f -name "*.md"
+test -f "${PROJECT_ROOT}/设定集/风格契约.md"
 test -f "${PROJECT_ROOT}/大纲/总纲.md"
 test -f "${PROJECT_ROOT}/.webnovel/idea_bank.json"
 test -f "${PROJECT_ROOT}/.story-system/MASTER_SETTING.json"
+# 仅在提供本地样文时执行：test -f "${PROJECT_ROOT}/.webnovel/style_profile.json"
 test "$(basename "${PROJECT_ROOT}")" = "${PROJECT_SLUG}"
 ```
 
 成功标准：
 - `state.json` 存在且 title/genre/target_words/target_chapters 不为空。
 - 设定集核心文件存在：`世界观.md`、`力量体系.md`、`主角卡.md`；单主角不生成 `主角组.md`，`heroine_config=无女主` 不生成 `女主卡.md`。
+- `设定集/风格契约.md` 必定存在并包含用户确认的整体调性、视角、句段节奏、对话方式和禁区；提供本地样文时 `.webnovel/style_profile.json` 同时存在，不提供样文时不得伪造画像。
 - 默认不生成 `金手指设计.md`、`复合题材-融合逻辑.md`、`爽点规划.md` 或空目录；这些以主角卡、世界观、卷纲为事实源。
 - `总纲.md` 已填核心主线与约束字段；`idea_bank.json` 已写入且与最终选定方案一致。
 - `.story-system/MASTER_SETTING.json` 存在且 `route.primary_genre` 非空。
@@ -247,7 +282,7 @@ test "$(basename "${PROJECT_ROOT}")" = "${PROJECT_SLUG}"
 
 ## 作者友好过程提示与恢复契约
 
-初始化开始前先说明本次会经历：收集故事核心 -> 确认创意约束 -> 生成项目骨架 -> 写入初始故事档案 -> 验证能否进入规划。过程提示用作者语言，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
+初始化开始前先说明本次会经历：收集故事核心 -> 确认创意约束与文风 -> 生成项目骨架和文风契约 -> 写入初始故事档案 -> 验证能否进入规划。过程提示用作者语言，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-log \
@@ -290,6 +325,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
 必须汇报：
 - 项目目录、`.webnovel/state.json`、`.webnovel/idea_bank.json`。
 - `设定集/世界观.md`、`设定集/力量体系.md`、`设定集/主角卡.md`、`设定集/反派设计.md`。
+- `设定集/风格契约.md`，以及是否因本地样文生成 `.webnovel/style_profile.json`；未生成画像时说明这是正常状态而非漏项。
 - `大纲/总纲.md`、`.story-system/MASTER_SETTING.json`。
 - 是否使用参考作品拆解；用户确认前未写入 canon 的情况。
 - 缺失信息是否影响后续 `/webnovel-plan`。

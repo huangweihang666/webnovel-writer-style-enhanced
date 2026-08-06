@@ -56,6 +56,21 @@
     "hard_constraints": [],
     "core_selling_points": [],
     "opening_hook": ""
+  },
+  "style": {
+    "source": "原创偏好 | 本地样文 | 混合",
+    "reference_paths": [],
+    "summary": "",
+    "pov": "",
+    "rhythm": "",
+    "dialogue": "",
+    "psychology": "",
+    "process": "",
+    "rhetoric": "",
+    "emotion": "",
+    "pacing": "",
+    "avoid": "",
+    "exceptions": ""
   }
 }
 ```
@@ -70,5 +85,6 @@
 | `golden_finger.*` | Step 4 | 金手指类型、风格、可见度、不可逆代价、成长节奏 |
 | `world.*` | Step 5 | 世界规模、力量体系、势力、阶层、货币、境界链 |
 | `constraints.*` | Step 6 | 反套路、硬约束、核心卖点、开篇钩子 |
+| `style.*` | Step 6.5 | 文风来源、样文路径、整体调性、八类可执行规则、禁区与例外 |
 
-必填项以 SKILL.md 的「充分性闸门」为准；可空字段允许留空或填「无」。
+必填项以 SKILL.md 的「充分性闸门」为准；可空字段允许留空或填「无」。`style.reference_paths` 为空时仍生成 `设定集/风格契约.md`，但不生成 `.webnovel/style_profile.json`，也不得填写虚构机械指标。

@@ -15,6 +15,9 @@
       "required": [
         "未过充分性闸门，不执行 `webnovel.py init`",
         "用户确认前不得写入",
+        "Step 6.5：文风来源与初始契约（必收）",
+        "设定集/风格契约.md",
+        ".webnovel/style_profile.json",
         "python -X utf8"
       ]
     },

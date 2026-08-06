@@ -9,6 +9,7 @@
 ### 给作者看的变化
 
 - 修复已有 `设定集/文风.md` 没有进入写前上下文的问题，并兼容 v6、v7 的标准文风文件。
+- `/webnovel-init` 现在会在建书时确认文风来源和可执行规则，必定生成 `设定集/风格契约.md`；提供本地样文时同步建立 `.webnovel/style_profile.json`，没有样文时不伪造指标。
 - 新增文风契约、样文机械画像、场景锚点、写后漂移检查和作者修订反馈，让模仿要求进入写前、写中和写后主链。
 - 新增 Agent Skills 标准安装，可把完整运行时接入采用 `SKILL.md` 的其他 Agent，而不是只复制一段提示词。
 - 安装器支持 Claude Code、Codex、Cursor、Gemini CLI、OpenCode 和通用 `.agents/skills`，覆盖用户级、项目级、干跑与安全备份更新。
