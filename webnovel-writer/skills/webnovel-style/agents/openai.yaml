@@ -1,0 +1,7 @@
+interface:
+  display_name: "网文文风建模"
+  short_description: "从本地样文建立可验证的文风契约，并用于写作审校和修订反馈闭环"
+  default_prompt: "使用 $webnovel-style 从我的参考样文建立文风契约，并检查当前章节的偏差。"
+
+policy:
+  allow_implicit_invocation: true
